@@ -1,19 +1,21 @@
 import {useState, useEffect} from 'react'
+import { getBirthdayStatus, formatCountdown } from '../birthdayUtils'
 
-const Clock = () => {
-  const [time, setTime] = useState(new Date())
+const Clock = ({birthday, birthtime}) => {
+  const [msLeft, setMsLeft] = useState(
+    () => getBirthdayStatus(birthday, birthtime).msLeft
+  )
   // gets the current time
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setTime(new Date())
-    }, 1000);
-    // updates only every second
-    return () => {
-      clearInterval(id)
-      // clear the interval so there are not multiple instances of setInterval running in the browser
-    }
-  }, [])
+    const tick = () =>
+      setMsLeft(getBirthdayStatus(birthday, birthtime).msLeft)
+
+    tick() // sync immediately if the props changed
+    const id = setInterval(tick, 1000)
+
+    return () => clearInterval(id) // avoid stacking up intervals
+  }, [birthday, birthtime])
   // repeats once after the page renders
   /* What happens in Order:
   1. React calls the component function (render)
@@ -25,8 +27,8 @@ const Clock = () => {
 
   return (
     <>
-      <h1>{time.toLocaleDateString()}</h1>
-      <h1>{time.toLocaleTimeString()}</h1>
+      {getBirthdayStatus(birthday, birthtime).isToday && <h1>HAPPY BIRTHDAY!</h1>}
+      {!getBirthdayStatus(birthday, birthtime).isToday && <h1>{formatCountdown(msLeft)}</h1>}
     </>
   )
 }
