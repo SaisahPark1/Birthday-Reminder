@@ -17,6 +17,15 @@ function App() {
   const [people, setPeople] = useState(loadPeople)
   const [error, setError] = useState("");
 
+  const handleDelete = (id) => {
+    setPeople((prev) => prev.filter((p) => p.id !== id));
+    try {
+      localStorage.removeItem(`alerted:${id}`);
+    } catch {
+      // storage blocked: nothing to clean up
+    }
+  };
+
   useEffect(() => {
     try {
       localStorage.setItem('birthdays', JSON.stringify(people));
@@ -55,12 +64,7 @@ function App() {
       </div> */}
       <main className="container">
         <h3>{people.length} birthdays stored</h3>
-        <List people={people} />
-        {people.length > 0 ? (
-          <button onClick={() => setPeople([])}>Clear all</button>
-        ) : (
-          <button onClick={() => setPeople(data)}>Refresh</button>
-        )}
+        <List people={people} onDelete={handleDelete} />
       </main>
       <form onSubmit={handleSubmit} className="add">
         <label htmlFor="name">Name:</label>

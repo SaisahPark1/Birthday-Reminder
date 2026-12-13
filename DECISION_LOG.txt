@@ -1,0 +1,18 @@
+Log 1:
+At src/components/Clock.jsx line 33, I determined msLeft in render because the current time was already being rendered in state. The alternative was rendering them both in state, and I rejected it because it would lead to contradiction and unecessary calculation. I checked this by showing the msLeft in the website being updated from now in state.
+
+Log 2:
+At src/components/Clock.jsx line 29, I used only one interval for all rendered clock because it was most effective for the time update setup. The alternative was using one interval for every clock to render a different countdown, and I rejected it because msLeft would be determined in render meaning only the global now variable would need an update interval. I checked this by ensuring all clocks run on the same pace.
+
+Log 3:
+At src/components/Clock.jsx line 4-22, I used an outside function to get the day because it had to check to alert for a birthday every 24 hours. The alternative was simply having it alert whenever the birthdate is the same, and I rejected it because that would make the alert run every millisecond. I checked this by ensuring the alert stops running after its initial reload or date update.
+
+Log 4:
+At src/App.jsx line 7-14, I used a localStorage setup function because it only needs to be initialized at the start of the App. The alternative was putting it in an effect, and I rejected it because that could re-run and wipe the entire localStorage on every update. I checked this by ensuring the added birthdays continue to exist after reload and do not erase the memory.
+
+Test	                                What should happen	                        What happened
+__________________________________________________________________________________________________
+One birthday reaches its time	        One alert, once	                            It technically runs twice only due to the fact it is in StrictMode which runs every effect twice in dev
+Two birthdays set to the same minute	Both people are named; nothing is missed	Both birthdays are indeed alerted
+Delete a birthday before its time	    No alert for that person	                No birthday is alerted       
+Refresh the page after an alert fired	You decide, and justify it	                It refires because it is perfectly fine to be reminded in case you missed it!
