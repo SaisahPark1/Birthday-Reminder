@@ -1,34 +1,49 @@
 import {useState, useEffect} from 'react'
-import { getBirthdayStatus, formatCountdown } from '../birthdayUtils'
+import { getBirthdayStatus, formatCountdown, toDateString } from '../birthdayUtils'
 
-const Clock = ({birthday, birthtime}) => {
-  const [msLeft, setMsLeft] = useState(
-    () => getBirthdayStatus(birthday, birthtime).msLeft
-  )
+function useToday(){
+  const [today, setToday] = useState(() => toDateString(new Date))
+
+  useEffect(() => {
+    let id;
+    const getDay = (() => {
+      const now = new Date()
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      id = setTimeout(() => {
+        setToday(toDateString(new Date()))
+        getDay()
+      }, midnight - now)
+    })
+    getDay()
+    return () => clearTimeout(id);
+  }, [])
+
+  return today;
+}
+
+const Clock = ({birthday, birthtime, name}) => {
+  const [now, setNow] = useState(() => Date.now())
   // gets the current time
 
   useEffect(() => {
-    const tick = () =>
-      setMsLeft(getBirthdayStatus(birthday, birthtime).msLeft)
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [])
 
-    tick() // sync immediately if the props changed
-    const id = setInterval(tick, 1000)
+  const { msLeft } = getBirthdayStatus(birthday, birthtime, new Date(now));
+  const today = useToday();
+  const isToday = birthday.slice(5) === today.slice(5);
 
-    return () => clearInterval(id) // avoid stacking up intervals
-  }, [birthday, birthtime])
-  // repeats once after the page renders
-  /* What happens in Order:
-  1. React calls the component function (render)
-  2. React updates the page (the DOM)
-  3. The browser paints the screen, so the user sees it
-  4. React runs your entire setup
-  
-  After that every time the component re-renders React checks the dependency array. Depending on what is inside, it will run or skip the effect*/
+  useEffect(() => {
+    if (isToday) {
+      alert(`Looks like it's ${name}'s birthday today!`);
+    }
+  }, [isToday, name]);
 
   return (
     <>
-      {getBirthdayStatus(birthday, birthtime).isToday && <h1>HAPPY BIRTHDAY!</h1>}
-      {!getBirthdayStatus(birthday, birthtime).isToday && <h1>{formatCountdown(msLeft)}</h1>}
+      {isToday && <h1>HAPPY BIRTHDAY!</h1>}
+      {!isToday && <h1>{formatCountdown(msLeft)}</h1>}
     </>
   )
 }

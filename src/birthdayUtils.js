@@ -2,10 +2,6 @@ export function parseDate(dateString) {
     return new Date(dateString + "T00:00:00");
 }
 
-export async function startOfToday() {
-    return (new Date()).toDateString().split('T')[0].slice(4)
-}
-
 export function getBirthdayStatus(birthday, birthtime, now = new Date()) {
   const [h, m] = birthtime.split(':');
   const born = new Date(`${birthday}T${h.padStart(2, '0')}:${m}:00`);
@@ -34,4 +30,7 @@ export function formatCountdown(ms){
     return `${days}d ${hours}h ${minutes}m ${seconds}s`
 }
 
-console.log(formatCountdown(128389402))
+export function toDateString(date) {
+    let dateList = date.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric'}).split('/')
+    return [dateList[2], dateList[0], dateList[1]].join('-')
+}

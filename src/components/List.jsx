@@ -1,17 +1,26 @@
+import { useEffect } from 'react'
 import Person from './Person.jsx'
 import Clock from './Clock.jsx'
 import { Fragment } from 'react'
 import { getBirthdayStatus } from '../birthdayUtils.js'
 
 const List = ({people}) => {
+  const sorted = people.map((p) => ({ ...p, ...getBirthdayStatus(p.date, p.time) }))
+  .sort((a, b) => Number(b.isToday) - Number(a.isToday) || a.msLeft - b.msLeft);
+    // So that the people with birthdays today sort first even if the time is past
+
+  useEffect(() => {
+    localStorage.setItem(people, sorted)
+  })
+
   return (
     <section>
-        {people.sort((a, b) => getBirthdayStatus(b.day, b.time).msLeft - getBirthdayStatus(a.day, a.time).msLeft).map((person) => (
-          <Fragment key={person.id}>
-            <Person {...person} />
-            <Clock birthday={person.date} birthtime={person.time}/>
-          </Fragment>
-        ))}
+      {sorted.map((person) => (
+        <Fragment key={person.id}>
+          <Person {...person} />
+          <Clock birthday={person.date} birthtime={person.time} name={person.name} />
+        </Fragment>
+      ))}
     </section>
   );
 }
